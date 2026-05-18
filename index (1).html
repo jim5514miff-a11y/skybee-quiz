@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你的時間，值多少？</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f0f0f; color: #f0ead6; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem 3rem; }
+  #quiz-wrap { width: 100%; max-width: 560px; }
+  .quiz-header { text-align: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 0.5px solid rgba(201,168,76,0.25); }
+  .quiz-eyebrow { font-size: 11px; letter-spacing: 0.14em; color: #888; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .quiz-title { font-size: 22px; font-weight: 500; color: #f0ead6; line-height: 1.35; }
+  .quiz-subtitle { font-size: 14px; color: #999; margin-top: 0.5rem; line-height: 1.6; }
+  .progress-bar-wrap { margin: 1.25rem 0 1.75rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-bottom: 6px; }
+  .progress-track { height: 2px; background: #2a2a2a; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #C9A84C; border-radius: 2px; transition: width 0.4s ease; }
+  .question-num { font-size: 11px; color: #666; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .question-text { font-size: 17px; font-weight: 500; color: #f0ead6; line-height: 1.5; margin-bottom: 1.25rem; }
+  .options-grid { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn { background: #1a1a1a; border: 0.5px solid #2e2e2e; border-radius: 12px; padding: 14px 18px; text-align: left; cursor: pointer; font-size: 14px; color: #aaa; transition: all 0.18s; line-height: 1.5; width: 100%; }
+  .opt-btn:hover { border-color: #C9A84C; color: #f0ead6; background: #221f15; }
+  .opt-btn.selected { border-color: #C9A84C; border-width: 1.5px; color: #f0ead6; background: #221f15; }
+  .opt-letter { display: inline-block; font-size: 11px; font-weight: 500; color: #C9A84C; margin-right: 10px; }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; }
+  .nav-btn { background: transparent; border: 0.5px solid #2e2e2e; border-radius: 8px; padding: 10px 22px; font-size: 14px; cursor: pointer; color: #888; transition: all 0.15s; }
+  .nav-btn:hover { background: #1a1a1a; color: #f0ead6; }
+  .nav-btn.primary { background: #C9A84C; border-color: #C9A84C; color: #1a1200; font-weight: 500; }
+  .nav-btn.primary:hover { background: #b8973c; }
+  .nav-btn:disabled { opacity: 0.25; cursor: default; }
+  .divider { height: 0.5px; background: #222; margin: 1.5rem 0; }
+  .result-wrap { text-align: center; padding: 1rem 0; }
+  .result-icon { font-size: 48px; margin-bottom: 1rem; }
+  .result-tag { display: inline-block; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #C9A84C; border: 0.5px solid #C9A84C; border-radius: 20px; padding: 4px 14px; margin-bottom: 1rem; }
+  .result-title { font-size: 22px; font-weight: 500; color: #f0ead6; margin-bottom: 0.75rem; }
+  .result-desc { font-size: 15px; color: #999; line-height: 1.75; max-width: 460px; margin: 0 auto 1.5rem; }
+  .result-tips { background: #1a1a1a; border-radius: 12px; padding: 1.25rem 1.5rem; text-align: left; margin-bottom: 1.75rem; border: 0.5px solid #2a2a2a; }
+  .result-tips-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #666; margin-bottom: 1rem; }
+  .tip-item { font-size: 14px; color: #aaa; padding: 7px 0; border-bottom: 0.5px solid #222; line-height: 1.55; }
+  .tip-item:last-child { border-bottom: none; }
+  .tip-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #C9A84C; margin-right: 10px; vertical-align: middle; }
+  .share-section { margin-bottom: 1.5rem; }
+  .share-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #666; margin-bottom: 0.85rem; }
+  .share-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .share-btn { display: flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all 0.18s; }
+  .share-btn-ig { background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af); color: #fff; }
+  .share-btn-ig:hover { opacity: 0.85; }
+  .share-btn-copy { background: #1a1a1a; border: 0.5px solid #2e2e2e; color: #f0ead6; }
+  .share-btn-copy:hover { border-color: #C9A84C; }
+  .copy-toast { font-size: 12px; color: #C9A84C; margin-top: 8px; min-height: 18px; transition: opacity 0.3s; }
+  .ig-caption-box { background: #1a1a1a; border: 0.5px solid #2e2e2e; border-radius: 12px; padding: 1rem 1.25rem; text-align: left; margin-top: 1rem; display: none; }
+  .ig-caption-box.open { display: block; }
+  .ig-caption-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #666; margin-bottom: 0.6rem; }
+  .ig-caption-text { font-size: 13px; color: #aaa; line-height: 1.7; white-space: pre-wrap; }
+  .ig-caption-actions { display: flex; gap: 10px; margin-top: 0.85rem; }
+  .caption-copy-btn { background: #C9A84C; border: none; color: #1a1200; font-size: 13px; font-weight: 500; padding: 8px 18px; border-radius: 8px; cursor: pointer; }
+  .caption-copy-btn:hover { background: #b8973c; }
+  .caption-close-btn { background: transparent; border: 0.5px solid #2e2e2e; color: #666; font-size: 13px; padding: 8px 18px; border-radius: 8px; cursor: pointer; }
+  .restart-btn { background: transparent; border: 0.5px solid #2e2e2e; border-radius: 8px; padding: 10px 24px; font-size: 14px; cursor: pointer; color: #666; transition: all 0.15s; }
+  .restart-btn:hover { color: #f0ead6; border-color: #555; }
+</style>
+</head>
+<body>
+<div id="quiz-wrap">
+  <div id="quiz-screen">
+    <div class="quiz-header">
+      <div class="quiz-eyebrow">Self-check quiz</div>
+      <div class="quiz-title">你的時間，值多少？</div>
+      <div class="quiz-subtitle">6 個問題，測出你是否真的把時間變成了資產</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-label"><span id="q-label">第 1 題，共 6 題</span><span id="pct-label">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="question-num" id="q-num">Q1</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="divider"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="back-btn" onclick="goBack()">← 上一題</button>
+      <button class="nav-btn primary" id="next-btn" onclick="goNext()" disabled>繼續 →</button>
+    </div>
+  </div>
+  <div id="result-screen" style="display:none"></div>
+</div>
+<script>
+const IG = "@skybee_714";
+const questions = [
+  { text:"你醒來後，第一件事通常是什麼？", opts:[
+    {label:"直接滑手機或看通知",score:1},{label:"回想昨天沒做完的事，繼續躺著",score:2},
+    {label:"起床，大概知道今天要做什麼",score:3},{label:"按照習慣，開始一天的晨間流程",score:4}]},
+  { text:"你有沒有為今天設定過目標或計畫？", opts:[
+    {label:"幾乎沒有，走一步算一步",score:1},{label:"偶爾有，但常常忘記或沒執行",score:2},
+    {label:"有，但計畫和實際落差滿大的",score:3},{label:"有，而且大多數時候都能完成",score:4}]},
+  { text:"你花最多時間在哪類事情上？", opts:[
+    {label:"刷短影片、追劇、漫無目的滑社群",score:1},{label:"被動地回應他人的需求和訊息",score:2},
+    {label:"工作或學習，但不確定是否有進展",score:3},{label:"對自己有意義的事：學習、創作、成長",score:4}]},
+  { text:"當你感覺「白過了一天」，通常是因為什麼？", opts:[
+    {label:"根本沒有計畫，不知道時間去哪了",score:1},{label:"一直被打斷，沒辦法專心",score:2},
+    {label:"做了很多事，但感覺都不重要",score:3},{label:"這種感覺很少，我通常對今天有交代",score:4}]},
+  { text:"你覺得「有價值的時間」對你來說是什麼？", opts:[
+    {label:"好好放鬆、什麼都不想",score:2},{label:"和重要的人在一起",score:2},
+    {label:"有在進步、有在創造什麼",score:3},{label:"讓我更接近自己想要的生活",score:4}]},
+  { text:"如果時間是一種資產，你覺得你的帳戶現在是……", opts:[
+    {label:"嚴重赤字，每天都在虧",score:1},{label:"剛好打平，沒有進也沒有出",score:2},
+    {label:"小有盈餘，但還有很大進步空間",score:3},{label:"穩定增值，我在把時間變成複利",score:4}]}
+];
+const results = [
+  { range:[6,11], icon:"🌱", tag:"時間新手", title:"你的時間還在等你來領取",
+    desc:"你還沒有真正意識到時間是一種可以主動管理的資產。好消息是——有意識，就是改變的起點。你不需要一下子全部改變，只要從今天開始，做一件有意義的事就夠了。",
+    tips:["今晚睡前，寫下明天最重要的一件事","關掉手機通知 30 分鐘，感受專注是什麼感覺","問自己：今天有哪一刻讓我感到有價值？"],
+    caption:`🌱 我剛做了「你的時間，值多少？」測驗\n\n結果是——時間新手\n「你的時間還在等你來領取」\n\n有意識，就是改變的起點。\n今天，我要從一件有意義的事開始。\n\n你呢？來測測你的時間等級 👇\n追蹤 ${IG} 找到測驗連結\n\n#時間管理 #自我成長 #你的時間值多少 #skybee_714`},
+  { range:[12,16], icon:"⚡", tag:"潛力覺醒者", title:"你知道方向，但還沒踩油門",
+    desc:"你已經有一定的自我意識，知道什麼是重要的，但執行力還不穩定。你的時間帳戶沒有大幅虧損，但也還沒開始真正增值。你只差一個讓它持續運轉的系統。",
+    tips:["建立一個簡單的「每日三件事」習慣","找出每天最容易分心的那一小時，用它做最重要的事","試著為自己的時間設定一個「最低標準」"],
+    caption:`⚡ 我剛做了「你的時間，值多少？」測驗\n\n結果是——潛力覺醒者\n「你知道方向，但還沒踩油門」\n\n我只差一個讓它持續運轉的系統。\n從今天開始，我要踩下去了。\n\n來測測你是哪一型 👇\n追蹤 ${IG} 找到測驗連結\n\n#時間管理 #自我成長 #你的時間值多少 #skybee_714`},
+  { range:[17,21], icon:"🔥", tag:"時間掌舵者", title:"你已經在主動經營自己的每一天",
+    desc:"你對時間有清楚的意識，懂得設定優先順序，也能在大多數情況下堅持執行。你的時間帳戶在穩定增值。現在的課題，是如何讓好的狀態更持久、更從容。",
+    tips:["定期做「時間審計」，看看哪些習慣可以升級","試著把你的時間管理方式分享出去——教是最好的學","思考：你現在的努力，五年後會帶你去哪？"],
+    caption:`🔥 我剛做了「你的時間，值多少？」測驗\n\n結果是——時間掌舵者\n「你已經在主動經營自己的每一天」\n\n時間帳戶穩定增值中。\n你的呢？一起來測測 👇\n追蹤 ${IG} 找到測驗連結\n\n#時間管理 #自我成長 #你的時間值多少 #skybee_714`},
+  { range:[22,24], icon:"👑", tag:"時間煉金師", title:"你在把時間變成真正的資產",
+    desc:"你已經掌握了時間管理的核心——不只是「做完事情」，而是讓每一分鐘都在為你的未來增值。你的思維是複利思維，你的行動是複利行動。繼續走，你會走得很遠。",
+    tips:["思考哪些事情可以讓別人做，釋放你的時間做更高價值的事","建立「時間遺產」——你希望用時間創造什麼？","把你的方法整理成內容，影響更多人"],
+    caption:`👑 我剛做了「你的時間，值多少？」測驗\n\n結果是——時間煉金師\n「你在把時間變成真正的資產」\n\n複利思維、複利行動。\n你也來測測自己的時間等級吧 👇\n追蹤 ${IG} 找到測驗連結\n\n#時間管理 #自我成長 #你的時間值多少 #skybee_714`}
+];
+let cur=0, ans=new Array(questions.length).fill(null);
+function render(){
+  const q=questions[cur];
+  document.getElementById('q-num').textContent='Q'+(cur+1);
+  document.getElementById('q-text').textContent=q.text;
+  document.getElementById('q-label').textContent=`第 ${cur+1} 題，共 ${questions.length} 題`;
+  const pct=Math.round((cur/questions.length)*100);
+  document.getElementById('pct-label').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+  const g=document.getElementById('options-grid'); g.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const b=document.createElement('button'); b.className='opt-btn'+(ans[cur]===i?' selected':'');
+    b.innerHTML=`<span class="opt-letter">${l}</span>${q.opts[i].label}`; b.onclick=()=>pick(i); g.appendChild(b);
+  });
+  document.getElementById('back-btn').disabled=cur===0;
+  document.getElementById('next-btn').disabled=ans[cur]===null;
+  document.getElementById('next-btn').textContent=cur===questions.length-1?'查看結果 →':'繼續 →';
+}
+function pick(i){ans[cur]=i;document.querySelectorAll('.opt-btn').forEach((b,x)=>b.classList.toggle('selected',x===i));document.getElementById('next-btn').disabled=false;}
+function goNext(){if(ans[cur]===null)return;if(cur<questions.length-1){cur++;render();}else showResult();}
+function goBack(){if(cur>0){cur--;render();}}
+function showResult(){
+  const total=ans.reduce((s,a,i)=>s+(a!==null?questions[i].opts[a].score:0),0);
+  const r=results.find(x=>total>=x.range[0]&&total<=x.range[1])||results[3];
+  document.getElementById('quiz-screen').style.display='none';
+  const rs=document.getElementById('result-screen'); rs.style.display='block';
+  rs.innerHTML=`<div class="quiz-header"><div class="quiz-eyebrow">測驗結果</div><div class="quiz-title">你的時間診斷報告</div></div>
+  <div class="result-wrap">
+    <div class="result-icon">${r.icon}</div>
+    <div class="result-tag">${r.tag}</div>
+    <div class="result-title">${r.title}</div>
+    <div class="result-desc">${r.desc}</div>
+    <div class="result-tips"><div class="result-tips-title">給你的行動建議</div>${r.tips.map(t=>`<div class="tip-item"><span class="tip-dot"></span>${t}</div>`).join('')}</div>
+    <div class="share-section">
+      <div class="share-label">分享你的結果</div>
+      <div class="share-row">
+        <button class="share-btn share-btn-ig" onclick="toggleCap()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="white" stroke="none"/></svg>
+          分享到 Instagram
+        </button>
+        <button class="share-btn share-btn-copy" onclick="copyShort()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          複製結果
+        </button>
+      </div>
+      <div class="copy-toast" id="copy-toast"></div>
+      <div class="ig-caption-box" id="ig-cap">
+        <div class="ig-caption-label">IG 貼文文案（複製後貼到 Instagram）</div>
+        <div class="ig-caption-text" id="cap-text">${r.caption}</div>
+        <div class="ig-caption-actions">
+          <button class="caption-copy-btn" onclick="copyCap()">複製文案</button>
+          <button class="caption-close-btn" onclick="toggleCap()">關閉</button>
+        </div>
+      </div>
+    </div>
+    <button class="restart-btn" onclick="restart()">重新測驗</button>
+  </div>`;
+}
+function toggleCap(){document.getElementById('ig-cap').classList.toggle('open');}
+function copyCap(){navigator.clipboard.writeText(document.getElementById('cap-text').textContent).then(()=>toast('文案已複製！貼到 Instagram 就完成了 ✓'));}
+function copyShort(){
+  const r=results.find(x=>{const t=ans.reduce((s,a,i)=>s+(a!==null?questions[i].opts[a].score:0),0);return t>=x.range[0]&&t<=x.range[1];})||results[3];
+  navigator.clipboard.writeText(`${r.icon} 我是「${r.tag}」— ${r.title}\n\n來測你的時間等級 👉 追蹤 ${IG}`).then(()=>toast('已複製！'));
+}
+function toast(m){const el=document.getElementById('copy-toast');if(!el)return;el.textContent=m;el.style.opacity='1';setTimeout(()=>el.style.opacity='0',2500);}
+function restart(){cur=0;ans=new Array(questions.length).fill(null);document.getElementById('result-screen').style.display='none';document.getElementById('quiz-screen').style.display='block';render();}
+render();
+</script>
+</body>
+</html>
